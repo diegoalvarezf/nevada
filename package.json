@@ -1,7 +1,7 @@
 {
   "name": "nevada",
   "productName": "Nevada",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Nieve que cae sobre tu escritorio y se acumula encima de las ventanas. Para macOS y Windows.",
   "main": "src/main.js",
   "author": "Diego Álvarez",

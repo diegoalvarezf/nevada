@@ -26,6 +26,7 @@
     <label>Modo <select id="mode"><option value="snow">Nieve</option><option value="leaves">Hojas</option><option value="blossom">Cerezo</option></select></label>
     <label>Intensidad <input id="intensity" type="range" min="10" max="100" value="60"></label>
     <label><input id="melt" type="checkbox" checked> Derretir</label>
+    <label><input id="decor" type="checkbox"> Decoración navideña</label>
     <button id="clear">Limpiar</button> <button id="add">+ Ventana</button>
   </div>
   <canvas id="c"></canvas>
@@ -35,11 +36,12 @@
   window.nevada = { on: (ch, fn) => { handlers[ch] = fn; } };
   const emit = (ch, d) => handlers[ch]?.(d);
 
-  const cfg = { enabled: true, intensity: 60, opacity: 100, accumulate: 'all', mode: 'snow', melt: true, cursor: true };
+  const cfg = { enabled: true, intensity: 60, opacity: 100, accumulate: 'all', mode: 'snow', melt: true, cursor: true, decor: false };
   const sendConfig = () => emit('config', {
     settings: { ...cfg },
     bounds: { x: 0, y: 0, width: innerWidth, height: innerHeight },
     workArea: { x: 0, y: 0, width: innerWidth, height: innerHeight - 64 },
+    primary: true,
   });
 
   let nextId = 1, z = 1;
@@ -70,7 +72,7 @@
   }, 250);
   addEventListener('pointermove', (e) => emit('cursor', { x: e.clientX, y: e.clientY }));
 
-  for (const id of ['mode', 'intensity', 'melt']) {
+  for (const id of ['mode', 'intensity', 'melt', 'decor']) {
     document.getElementById(id).oninput = (e) => {
       cfg[id] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;
       sendConfig();
@@ -83,6 +85,7 @@
   addWindow(120, 140, 520, 340);
   addWindow(520, 320, 440, 260);
 </script>
+<script src="../src/decor.js"></script>
 <script src="../src/overlay.js"></script>
 <script>sendConfig();</script>
 </body>

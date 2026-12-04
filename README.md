@@ -15,9 +15,10 @@
 - **Se derrite** poco a poco (opcional), así nunca se come la pantalla.
 - **No sale en capturas** ni al compartir pantalla, salvo que lo actives.
 - **Modos**: nieve, hojas de otoño y flor de cerezo.
+- **Decoración navideña** (opcional, apagada por defecto): un árbol pixelado con luces plantado en la nieve de abajo, que se va cubriendo de nieve, y el trineo de Papá Noel cruzando la pantalla cada pocos minutos y soltando nieve que se acumula donde cae.
 - Se pausa cuando bloqueas el equipo o se suspende.
 
-Todo se controla desde el icono ❄️ de la barra de menús (macOS) o de la bandeja del sistema (Windows): intensidad, opacidad, dónde acumular, modo, limpiar la nieve y abrir al iniciar sesión. En Windows, un clic en el icono activa o desactiva la nieve.
+Todo se controla desde el icono ❄️ de la barra de menús (macOS) o de la bandeja del sistema (Windows): intensidad, opacidad, dónde acumular, modo, decoración navideña, limpiar la nieve y abrir al iniciar sesión. En Windows, un clic en el icono activa o desactiva la nieve.
 
 ## Instalar
 
@@ -46,6 +47,7 @@ Al subir una etiqueta `v*` (por ejemplo `git tag v0.1.0 && git push --tags`), Gi
 | --- | --- |
 | `src/main.js` | Crea una ventana transparente por pantalla (siempre encima, deja pasar los clics y está excluida de las capturas), lee cada 250 ms la posición de las demás ventanas con [`get-windows`](https://github.com/sindresorhus/get-windows) y monta el menú. |
 | `src/overlay.js` | La física. Cada ventana tiene un mapa de alturas (una columna cada 4 px). Los copos que cruzan el borde superior visible de una ventana se depositan en él; el montón se reparte según un ángulo de reposo, baja hacia los bordes y se derrite. Si una ventana se mueve o desaparece, su montón se convierte en trozos con gravedad. |
+| `src/decor.js` | La decoración navideña: el árbol (sus pisos son superficies más, así que acumulan nieve y el cursor la aparta) y el trineo, que suelta nieve con la misma física. |
 | `web/snow.js` | Versión para páginas web (ver abajo). |
 
 ## Para tu web

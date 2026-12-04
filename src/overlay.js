@@ -80,6 +80,7 @@ function makePile(x, y, w, max) {
 
 // Altura máxima por columna: baja hacia los bordes (esquinas redondeadas y talud).
 function cap(p, i) {
+  if (p.decor) return p.max * p.shape[i]; // pisos del árbol: estrechos, casi planos
   const fromEdge = Math.min(i, p.n - 1 - i) * BIN;
   const taper = Math.min(1, fromEdge / (p.max * 2.4) + 0.06);
   return p.max * p.shape[i] * Math.sqrt(taper); // hombro redondeado
@@ -174,6 +175,7 @@ function onWindows(list) {
     if (!p) piles.set(w.id, makePile(w.x, w.y, w.w, WINDOW_MAX));
   }
   for (const [id, p] of piles) {
+    if (String(id).startsWith('decor:')) continue;      // el árbol no es una ventana
     if (!seen.has(id)) { shed(p); piles.delete(id); }  // cerrada o minimizada: cae
   }
   computeExposure();
@@ -190,6 +192,11 @@ function findLanding(x, y0, y1, sticky) {
       const s = p.y - p.h[i];
       if (y1 >= s && y0 <= s + 3) return { p, i };
     }
+  }
+  // El árbol está abajo, como el suelo: recoge también lo que pasa por delante de las ventanas
+  if (canAccumulate(false)) {
+    const onDecor = decorLanding(x, y0, y1);
+    if (onDecor) return onDecor;
   }
   if (ground && canAccumulate(true)) {
     const i = Math.floor(x / BIN);
@@ -246,7 +253,9 @@ function step(dt) {
     f.y += f.vy * dt;
     const hit = findLanding(f.x, y0, f.y, f.sticky);
     if (hit) {
-      deposit(hit.p, hit.i, mode.shape === 'dot' ? f.r * 3 : f.r * 1.6);
+      // Las superficies estrechas (los pisos del árbol) reciben pocos copos: cada uno cuenta más
+      const boost = Math.min(6, Math.max(1, 160 / hit.p.w));
+      deposit(hit.p, hit.i, (mode.shape === 'dot' ? f.r * 3 : f.r * 1.6) * boost);
       Object.assign(f, newFlake());
     } else if (f.y > H + 10) {
       Object.assign(f, newFlake());
@@ -286,8 +295,8 @@ function step(dt) {
       const c = cap(p, i);
       if (p.h[i] > c) p.h[i] = c;
     }
-    // lo que rebosa por los bordes de una ventana cae
-    if (p !== ground) {
+    // lo que rebosa por los bordes de una ventana cae (en el árbol, no: son pisos estrechos)
+    if (p !== ground && !p.decor) {
       for (const i of [0, p.n - 1]) {
         if (p.h[i] > 0.8 && p.exposed[i] && Math.random() < 0.02) {
           const m = p.h[i] * 0.6;
@@ -297,6 +306,7 @@ function step(dt) {
       }
     }
   }
+  decorStep(dt);
   pushWithCursor();
   prevCursor = cursor;
 }
@@ -341,6 +351,7 @@ function draw() {
   ctx.clearRect(0, 0, W, H);
   ctx.globalAlpha = (settings?.opacity ?? 100) / 100;
 
+  decorDrawBack();
   for (const p of piles.values()) drawPile(p, p.y);
   if (ground) drawPile(ground, groundY);
 
@@ -373,6 +384,8 @@ function draw() {
       ctx.restore();
     }
   }
+  ctx.globalAlpha = base;
+  decorDrawFront();
   ctx.globalAlpha = 1;
 }
 
@@ -406,6 +419,7 @@ function clearAll() {
 // ---------- mensajes del proceso principal ----------
 window.nevada.on('config', (cfg) => {
   const modeChanged = settings && cfg.settings.mode !== settings.mode;
+  const decorChanged = !settings || !!cfg.settings.decor !== !!settings.decor;
   settings = cfg.settings;
   mode = MODES[settings.mode] || MODES.snow;
   origin = { x: cfg.bounds.x, y: cfg.bounds.y };
@@ -416,6 +430,7 @@ window.nevada.on('config', (cfg) => {
   if (sizeChanged) resize();
   if (!ground || sizeChanged) ground = makePile(0, groundY, W, GROUND_MAX);
   if (modeChanged) { clearAll(); flakes = []; }
+  if (decorChanged || sizeChanged) decorLayout(cfg.primary !== false);
   syncFlakeCount();
   computeExposure();
   start();

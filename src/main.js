@@ -16,6 +16,7 @@ const DEFAULTS = {
   mode: 'snow',           // snow | leaves | blossom
   melt: true,
   cursor: true,           // el cursor aparta la nieve
+  decor: false,           // árbol con luces y trineo de Papá Noel
   showInScreenshots: false,
   openAtLogin: false,
 };
@@ -103,6 +104,7 @@ function sendConfig(win, display) {
     settings,
     bounds: display.bounds,
     workArea: display.workArea,
+    primary: display.id === screen.getPrimaryDisplay().id, // el árbol, solo en la principal
   });
 }
 
@@ -185,6 +187,7 @@ function buildMenu() {
     { type: 'separator' },
     check('Derretir poco a poco', 'melt'),
     check('El cursor aparta la nieve', 'cursor'),
+    check('Decoración navideña', 'decor'),
     check('Mostrar en capturas de pantalla', 'showInScreenshots'),
     check('Abrir al iniciar sesión', 'openAtLogin'),
     { type: 'separator' },
