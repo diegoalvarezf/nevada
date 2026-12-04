@@ -40,7 +40,11 @@
         "LSUIElement": true
       },
       "icon": "build/icon.png",
-      "x64ArchFiles": "**/node_modules/get-windows/**"
+      "x64ArchFiles": "**/node_modules/get-windows/**",
+      "files": [
+        "!node_modules/get-windows/lib/binding/**",
+        "!node_modules/get-windows/build/**"
+      ]
     },
     "win": {
       "target": [
