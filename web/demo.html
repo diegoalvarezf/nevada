@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo nieve</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; color: #e8eefc;
+         background: linear-gradient(#0b1530, #1d2f5c 60%, #3a4f7a); min-height: 200vh; }
+  header { margin: 60px auto 0; max-width: 900px; padding: 20px 28px; border-radius: 14px;
+           background: rgba(255,255,255,.08); backdrop-filter: blur(8px); }
+  .grid { max-width: 900px; margin: 70px auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 60px 28px; padding: 0 16px; }
+  .card { background: #f4f6fb; color: #1b2440; border-radius: 12px; padding: 22px; min-height: 120px; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  h1, h2 { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+  <header><h1>Mi web</h1><p>La nieve se acumula encima de la cabecera y las tarjetas.</p></header>
+  <section class="grid">
+    <div class="card"><h2>Proyecto 1</h2><p>Lorem ipsum dolor sit amet.</p></div>
+    <div class="card"><h2>Proyecto 2</h2><p>Consectetur adipiscing elit.</p></div>
+    <div class="card"><h2>Proyecto 3</h2><p>Sed do eiusmod tempor.</p></div>
+  </section>
+  <script src="snow.js" defer data-targets="header, .card" data-flakes="140"></script>
+</body>
+</html>
