@@ -39,7 +39,8 @@
       "extendInfo": {
         "LSUIElement": true
       },
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "x64ArchFiles": "**/node_modules/get-windows/**"
     },
     "win": {
       "target": [
