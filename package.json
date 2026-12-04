@@ -1,0 +1,69 @@
+{
+  "name": "nevada",
+  "productName": "Nevada",
+  "version": "0.1.0",
+  "description": "Nieve que cae sobre tu escritorio y se acumula encima de las ventanas. Para macOS y Windows.",
+  "main": "src/main.js",
+  "author": "Diego Álvarez",
+  "license": "MIT",
+  "repository": "github:diegoalvarezf/nevada",
+  "scripts": {
+    "start": "electron .",
+    "icons": "node scripts/icons.mjs",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win"
+  },
+  "build": {
+    "appId": "io.github.diegoalvarezf.nevada",
+    "productName": "Nevada",
+    "files": [
+      "src/**",
+      "assets/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/get-windows/main",
+      "node_modules/get-windows/build/**"
+    ],
+    "mac": {
+      "category": "public.app-category.entertainment",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "extendInfo": {
+        "LSUIElement": true
+      },
+      "icon": "build/icon.png"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
+    "publish": {
+      "provider": "github"
+    }
+  },
+  "allowScripts": {
+    "get-windows@10.0.0": true,
+    "electron-winstaller@5.4.0": true
+  },
+  "dependencies": {
+    "get-windows": "^10.0.0"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}

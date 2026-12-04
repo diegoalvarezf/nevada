@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nevada · banco de pruebas</title>
+<!-- Prueba la física sin Electron: ventanas falsas que se pueden arrastrar y cerrar.
+     Sirve la carpeta del repo (p. ej. `npx serve .`) y abre /dev/preview.html -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font: 13px system-ui, sans-serif;
+               background: linear-gradient(#1b2a4a, #3d5a80 70%, #98c1d9); }
+  #c { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 10; }
+  .win { position: absolute; background: #ececec; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.4); overflow: hidden; }
+  .bar { height: 28px; background: #dcdcdc; cursor: grab; display: flex; align-items: center; padding: 0 10px; gap: 6px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; cursor: pointer; }
+  .dot + .dot { background: #febc2e; } .dot + .dot + .dot { background: #28c840; }
+  .body { padding: 14px; color: #333; }
+  .dock { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); height: 64px; width: 520px;
+          background: rgba(255,255,255,.25); backdrop-filter: blur(10px); border-radius: 18px 18px 0 0; }
+  #panel { position: fixed; top: 10px; right: 10px; z-index: 20; background: rgba(0,0,0,.55); color: #fff; padding: 10px; border-radius: 8px; }
+  #panel label { display: block; margin: 4px 0; }
+</style>
+</head>
+<body>
+  <div class="dock"></div>
+  <div id="panel">
+    <label>Modo <select id="mode"><option value="snow">Nieve</option><option value="leaves">Hojas</option><option value="blossom">Cerezo</option></select></label>
+    <label>Intensidad <input id="intensity" type="range" min="10" max="100" value="60"></label>
+    <label><input id="melt" type="checkbox" checked> Derretir</label>
+    <button id="clear">Limpiar</button> <button id="add">+ Ventana</button>
+  </div>
+  <canvas id="c"></canvas>
+<script>
+  // Simula el puente que expone preload.js en la app.
+  const handlers = {};
+  window.nevada = { on: (ch, fn) => { handlers[ch] = fn; } };
+  const emit = (ch, d) => handlers[ch]?.(d);
+
+  const cfg = { enabled: true, intensity: 60, opacity: 100, accumulate: 'all', mode: 'snow', melt: true, cursor: true };
+  const sendConfig = () => emit('config', {
+    settings: { ...cfg },
+    bounds: { x: 0, y: 0, width: innerWidth, height: innerHeight },
+    workArea: { x: 0, y: 0, width: innerWidth, height: innerHeight - 64 },
+  });
+
+  let nextId = 1, z = 1;
+  function addWindow(x, y, w, h) {
+    const el = document.createElement('div');
+    el.className = 'win';
+    el.dataset.id = nextId++;
+    Object.assign(el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', zIndex: z++ });
+    el.innerHTML = '<div class="bar"><span class="dot" title="Cerrar"></span><span class="dot"></span><span class="dot"></span></div><div class="body">Arrástrame por la barra. El punto rojo me cierra.</div>';
+    el.querySelector('.dot').onclick = () => el.remove();
+    const bar = el.querySelector('.bar');
+    bar.onpointerdown = (e) => {
+      el.style.zIndex = z++;
+      const ox = e.clientX - el.offsetLeft, oy = e.clientY - el.offsetTop;
+      const move = (ev) => { el.style.left = ev.clientX - ox + 'px'; el.style.top = ev.clientY - oy + 'px'; };
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', () => removeEventListener('pointermove', move), { once: true });
+    };
+    document.body.appendChild(el);
+  }
+
+  // Igual que el proceso principal: lista de ventanas de delante hacia atrás, 4 veces por segundo.
+  setInterval(() => {
+    const wins = [...document.querySelectorAll('.win')]
+      .sort((a, b) => b.style.zIndex - a.style.zIndex)
+      .map((el) => ({ id: +el.dataset.id, x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }));
+    emit('windows', wins);
+  }, 250);
+  addEventListener('pointermove', (e) => emit('cursor', { x: e.clientX, y: e.clientY }));
+
+  for (const id of ['mode', 'intensity', 'melt']) {
+    document.getElementById(id).oninput = (e) => {
+      cfg[id] = e.target.type === 'checkbox' ? e.target.checked : e.target.type === 'range' ? +e.target.value : e.target.value;
+      sendConfig();
+    };
+  }
+  document.getElementById('clear').onclick = () => emit('command', 'clear');
+  document.getElementById('add').onclick = () => addWindow(100 + Math.random() * 400, 120 + Math.random() * 200, 360, 240);
+  addEventListener('resize', sendConfig);
+
+  addWindow(120, 140, 520, 340);
+  addWindow(520, 320, 440, 260);
+</script>
+<script src="../src/overlay.js"></script>
+<script>sendConfig();</script>
+</body>
+</html>
